@@ -1,113 +1,263 @@
-<!-- ===============================
- PURE HTML + GOOGLE SHEETS INTERNSHIP LOGBOOK
- Author: Faculty Internship Logbook
- Usage: Works without server or database
- =============================== -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Internship Logbook (120 Hours)</title>
-  <style>
-    body { font-family: Arial, sans-serif; background:#f4f6f8; }
-    .container { max-width:800px; margin:30px auto; background:#fff; padding:20px; border-radius:6px; }
-    h1 { text-align:center; }
-    label { font-weight:bold; }
-    input, textarea, button { width:100%; padding:8px; margin:6px 0 15px; }
-    button { background:#2c7be5; color:#fff; border:none; cursor:pointer; }
-    button:hover { background:#1a5bb8; }
-    .msg { text-align:center; font-weight:bold; }
-    .note { font-size:0.9em; color:#555; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internship Daily Attendance</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --ink: #1b2430;
+    --muted: #5d6b7c;
+    --line: #cfd8e3;
+    --accent: #1d4e89;
+    --accent-ink: #ffffff;
+    --ok: #17794a;
+    --err: #b3261e;
+    --hours-bg: #e6eef8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11171f;
+      --surface: #1a222d;
+      --ink: #e8edf3;
+      --muted: #9aa8b8;
+      --line: #324052;
+      --accent: #6aa5e8;
+      --accent-ink: #0c1722;
+      --ok: #5fd39a;
+      --err: #ff8a80;
+      --hours-bg: #22324a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    line-height: 1.5;
+    padding: 24px 16px 48px;
+  }
+  main { max-width: 620px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  form {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px;
+    display: grid;
+    gap: 18px;
+  }
+  .row { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  label { display: block; font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .hours {
+    background: var(--hours-bg);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hours span { font-weight: 600; }
+  .hours output { font-size: 1.5rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .hint { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+  #preview { display: none; max-width: 100%; max-height: 220px; margin-top: 10px; border-radius: 6px; border: 1px solid var(--line); }
+  button {
+    font: inherit; font-weight: 700;
+    background: var(--accent); color: var(--accent-ink);
+    border: 0; border-radius: 8px; padding: 13px 18px; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: progress; }
+  #msg { min-height: 1.4em; font-weight: 600; margin: 0; }
+  #msg.ok { color: var(--ok); }
+  #msg.err { color: var(--err); }
+</style>
 </head>
 <body>
-<div class="container">
-  <h1>Internship Daily Work Log</h1>
-  <p class="note">Total Internship Requirement: <strong>120 Hours</strong></p>
+<main>
+  <h1>Daily attendance</h1>
+  <p class="sub">Internship programme. Fill this in once for each working day.</p>
 
-  <form id="logForm">
-    <label>Student Name *</label>
-    <input type="text" name="student" required>
+  <form id="f" novalidate>
+    <div>
+      <label for="name">Student name</label>
+      <select id="name" required>
+        <option value="">Select your name</option>
+      </select>
+    </div>
 
-    <label>Date *</label>
-    <input type="date" name="date" required>
+    <div>
+      <label for="date">Date</label>
+      <input type="date" id="date" required>
+    </div>
 
-    <label>In Time *</label>
-    <input type="time" name="in_time" required>
+    <div class="row">
+      <div>
+        <label for="tin">In-time</label>
+        <input type="time" id="tin" required>
+      </div>
+      <div>
+        <label for="tout">Out-time</label>
+        <input type="time" id="tout" required>
+      </div>
+    </div>
 
-    <label>Out Time *</label>
-    <input type="time" name="out_time" required>
+    <div class="hours" aria-live="polite">
+      <span>Daily hours</span>
+      <output id="hours" for="tin tout">0.00 h</output>
+    </div>
 
-    <label>Work Description</label>
-    <textarea name="work" rows="4"></textarea>
+    <div>
+      <label for="desc">Work description</label>
+      <textarea id="desc" required placeholder="What did you work on today?"></textarea>
+    </div>
 
-    <label>Upload Image (jpg / jpeg / png)</label>
-    <input type="file" name="image" accept="image/*">
+    <div>
+      <label for="img">Work image</label>
+      <input type="file" id="img" accept="image/*" required>
+      <div class="hint">A photo or screenshot of today's work. It is resized before upload.</div>
+      <img id="preview" alt="Preview of the selected work image">
+    </div>
 
-    <button type="submit">Submit Entry</button>
+    <div id="codeWrap" hidden>
+      <label for="code">Access code</label>
+      <input type="password" id="code" autocomplete="off">
+    </div>
+
+    <button type="submit" id="btn">Submit attendance</button>
+    <p id="msg" role="status"></p>
   </form>
-
-  <p class="msg" id="response"></p>
-
-  <hr>
-  <p class="note">
-    • Data is stored directly in Google Sheets<br>
-    • Images are saved in Google Drive<br>
-    • No server or database required
-  </p>
-</div>
+</main>
 
 <script>
-const scriptURL = 'https://script.google.com/macros/s/AKfycbxKCW1TpE1Q8ssI74WSKG3kHPDo8iQRAJjQiQpa7P83UwU9UiqXzJl9tW4ep0581j6-ow/exec';
-const form = document.getElementById('logForm');
-const responseMsg = document.getElementById('response');
+/* ====== EDIT THESE THREE THINGS ====== */
+const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+const STUDENTS = [
+  "Student One",
+  "Student Two",
+  "Student Three"
+];
+const REQUIRE_ACCESS_CODE = false;   // set true if you set ACCESS_CODE in Code.gs
+/* ===================================== */
 
-form.addEventListener('submit', e => {
+const $ = id => document.getElementById(id);
+let imageData = null, imageType = "image/jpeg";
+
+STUDENTS.slice().sort().forEach(n => {
+  const o = document.createElement("option");
+  o.value = o.textContent = n;
+  $("name").appendChild(o);
+});
+if (REQUIRE_ACCESS_CODE) $("codeWrap").hidden = false;
+
+// default date = today (local)
+const t = new Date();
+$("date").value = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+
+function minutes(v) { const [h, m] = v.split(":").map(Number); return h * 60 + m; }
+
+function calcHours() {
+  const a = $("tin").value, b = $("tout").value;
+  if (!a || !b) { $("hours").textContent = "0.00 h"; return null; }
+  const diff = minutes(b) - minutes(a);
+  if (diff <= 0) { $("hours").textContent = "Check times"; return null; }
+  const hrs = diff / 60;
+  $("hours").textContent = `${Math.floor(diff / 60)} h ${diff % 60} m (${hrs.toFixed(2)} h)`;
+  return hrs;
+}
+$("tin").addEventListener("input", calcHours);
+$("tout").addEventListener("input", calcHours);
+
+// resize image to max 1280px, JPEG, to keep upload small
+$("img").addEventListener("change", e => {
+  const file = e.target.files[0];
+  imageData = null;
+  $("preview").style.display = "none";
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const max = 1280, s = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      const url = c.toDataURL("image/jpeg", 0.8);
+      imageData = url.split(",")[1];
+      $("preview").src = url;
+      $("preview").style.display = "block";
+    };
+    im.onerror = () => say("That file could not be read as an image.", "err");
+    im.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function say(text, cls) { $("msg").textContent = text; $("msg").className = cls || ""; }
+
+$("f").addEventListener("submit", async e => {
   e.preventDefault();
-  const formData = new FormData(form);
+  say("");
+  const hrs = calcHours();
+  if (!$("name").value) return say("Select your name.", "err");
+  if (!$("date").value) return say("Choose the date.", "err");
+  if (!$("tin").value || !$("tout").value) return say("Enter both in-time and out-time.", "err");
+  if (hrs === null) return say("Out-time must be later than in-time.", "err");
+  if (!$("desc").value.trim()) return say("Describe the work you did today.", "err");
+  if (!imageData) return say("Add a work image.", "err");
+  if (SCRIPT_URL.startsWith("PASTE_")) return say("The form is not connected yet. Add the Apps Script URL in index.html.", "err");
 
-  fetch(scriptURL, {
-  method: 'POST',
-  body: formData,
-  mode: 'no-cors'
-})
-.then(() => {
-  document.getElementById('response').innerText =
-    'Entry submitted successfully.';
-  document.getElementById('response').style.color = 'green';
-  document.getElementById('logForm').reset();
-})
-.catch(() => {
-  document.getElementById('response').innerText =
-    'Submission failed. Try again.';
-  document.getElementById('response').style.color = 'red';
-});
-
-.then(() => {
-  document.getElementById('response').innerText =
-    'Entry submitted successfully.';
-  document.getElementById('response').style.color = 'green';
-  document.getElementById('logForm').reset();
-})
-.catch(() => {
-  document.getElementById('response').innerText =
-    'Submission failed. Try again.';
-  document.getElementById('response').style.color = 'red';
-});
-
-  .then(res => res.text())
-  .then(text => {
-    responseMsg.innerText = 'Entry submitted successfully.';
-    responseMsg.style.color = 'green';
-    form.reset();
-  })
-  .catch(error => {
-    responseMsg.innerText = 'Submission failed. Try again.';
-    responseMsg.style.color = 'red';
-  });
+  $("btn").disabled = true;
+  say("Submitting…");
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        name: $("name").value,
+        date: $("date").value,
+        inTime: $("tin").value,
+        outTime: $("tout").value,
+        hours: Math.round(hrs * 100) / 100,
+        description: $("desc").value.trim(),
+        image: imageData,
+        imageType: imageType,
+        code: $("code").value
+      })
+    });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || "Unknown error");
+    say("Attendance submitted. Thank you!", "ok");
+    $("f").reset();
+    $("preview").style.display = "none";
+    imageData = null;
+    $("date").value = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+    $("hours").textContent = "0.00 h";
+  } catch (err) {
+    say("Could not submit: " + err.message + ". Try again.", "err");
+  } finally {
+    $("btn").disabled = false;
+  }
 });
 </script>
 </body>
 </html>
-
