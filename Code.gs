@@ -35,10 +35,15 @@ function doPost(e) {
       const blob = Utilities.newBlob(Utilities.base64Decode(d.image),
                                      d.imageType || "image/jpeg",
                                      safeName + "_" + d.date + ".jpg");
-      const file = DriveApp.getFolderById(1bf3Y3UEZKigV4GyDl_SuicQplcv3BxAW).createFile(blob);
+      const file = getStudentFolder(safeName).createFile(blob);
       link = file.getUrl();
     }
 
+function getStudentFolder(name) {
+  const parent = DriveApp.getFolderById(FOLDER_ID);
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
     // Append row
     const ss = SpreadsheetApp.openById(SHEET_ID);
     let sh = ss.getSheetByName(SHEET_TAB) || ss.insertSheet(SHEET_TAB);
