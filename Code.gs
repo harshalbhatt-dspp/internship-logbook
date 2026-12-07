@@ -35,7 +35,7 @@ function doPost(e) {
       const blob = Utilities.newBlob(Utilities.base64Decode(d.image),
                                      d.imageType || "image/jpeg",
                                      safeName + "_" + d.date + ".jpg");
-      const file = DriveApp.getFolderById(FOLDER_ID).createFile(blob);
+      const file = DriveApp.getFolderById(1bf3Y3UEZKigV4GyDl_SuicQplcv3BxAW).createFile(blob);
       link = file.getUrl();
     }
 
