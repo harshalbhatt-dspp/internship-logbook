@@ -5,8 +5,8 @@
  */
 
 // ====== EDIT THESE ======
-const SHEET_ID  = "PASTE_GOOGLE_SHEET_ID_HERE";   // from the sheet URL: /d/<THIS PART>/edit
-const FOLDER_ID = "PASTE_DRIVE_FOLDER_ID_HERE";   // from the folder URL: /folders/<THIS PART>
+const SHEET_ID  = "1d-SsW46lnnHk8MaBYXVmNP4PP1iHhqbHD0UM7oRoEl8";   // from the sheet URL: /d/<THIS PART>/edit
+const FOLDER_ID = "1bf3Y3UEZKigV4GyDl_SuicQplcv3BxAW";   // from the folder URL: /folders/<THIS PART>
 const SHEET_TAB = "Attendance";
 const ACCESS_CODE = "";                            // optional, e.g. "intern2026". Leave "" for none.
 // ========================
